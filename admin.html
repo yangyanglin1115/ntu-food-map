@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>臺大美食 PPGIS｜管理後台</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; margin: 0; background: #f1f5f9; color: #0f172a; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 20px 16px 40px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(15,23,42,0.05); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; text-align: center; }
+    .kpi b { font-size: 24px; display: block; color: #ea580c; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab { border: 1px solid #cbd5e1; background: #fff; padding: 8px 14px; border-radius: 999px; cursor: pointer; font-weight: 700; }
+    .tab.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .btn { border: none; padding: 7px 12px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 13px; }
+    .btn-ok { background: #16a34a; color: #fff; }
+    .btn-no { background: #d97706; color: #fff; }
+    .btn-del { background: #dc2626; color: #fff; }
+    .field { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; width: 100%; max-width: 320px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1 style="margin:0 0 6px;">🍜 臺大美食 PPGIS｜獨立管理後台</h1>
+    <p style="margin:0 0 16px;color:#64748b;font-size:13.5px;">本後台與公開地圖完全分離，透過 Google Apps Script v4 安全審核待審照片、評論與新增店家。</p>
+
+    <div id="loginBox" class="card">
+      <div style="font-weight:700;margin-bottom:8px;">管理員密碼登入</div>
+      <input id="pwdInput" type="password" class="field" placeholder="請輸入 ADMIN_PASSWORD" />
+      <button class="btn btn-ok" style="margin-left:8px;" onclick="login()">登入載入資料</button>
+      <div id="loginMsg" style="margin-top:8px;color:#dc2626;font-size:13px;"></div>
+    </div>
+
+    <div id="dashBox" style="display:none;">
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('pending', this)">🔔 待審核</button>
+        <button class="tab" onclick="switchTab('reviews', this)">💬 全部評論</button>
+        <button class="tab" onclick="switchTab('points', this)">📍 新增點位</button>
+        <button class="tab" onclick="switchTab('feedback', this)">📮 網站回饋</button>
+        <button class="tab" onclick="loadAdminData()">🔄 重新整理</button>
+      </div>
+      <div id="listBox"></div>
+    </div>
+  </div>
+
+  <script>
+    const CLOUD_API_URL = "";
+    const ID_MAP = {"campus_01": "御喜自助餐（活大）（校內）", "campus_02a": "麥當勞（台大活大店）（校內）", "campus_02c": "四海遊龍（台大活大店）（校內）", "campus_02d": "里洋烘焙坊（活大店）（校內）", "campus_02e": "食香園素食館（活大）（校內）", "campus_02f_ok": "OK 超商（台大活大店）（校內）", "campus_02j": "Gia 越式河粉（活大）（校內）", "campus_02k": "糧晨 GET 食（活大）（校內）", "campus_02l": "蛋白盒子 The Protein Box（活大）（校內）", "campus_02m": "丘蒔堂（活大）（校內）", "campus_02g": "緒食一鍋小麻辣（活大）（校內）", "campus_02h": "Twins 手工蛋餅（活大）（校內）", "campus_02i": "水雲堂（活大店）（校內）", "campus_12": "摩斯漢堡（長興太子學舍店）（校內）", "campus_03": "小小福合作社便當（校內）", "campus_04a": "肥熊早午餐（小小福）（校內）", "campus_04b": "3Q 脆皮雞排（小小福）（校內）", "campus_04c": "原典鮮沏茶（小小福）（校內）", "campus_05": "小木屋鬆餅（台大創始店）（校內）", "campus_06": "台大農產品展示中心（校內）", "campus_07": "曉鹿鳴樓（校內）", "campus_08a": "女九自助餐（校內）", "campus_08b": "九久滷贊舖（女九舍）（校內）", "campus_09a": "男一舍自助餐（校內）", "campus_09b": "雞魯哥（男一舍）（校內）", "campus_10a": "小蔬杭（台大二活店）（校內）", "campus_10b": "Doki Poke（台大二活店）（校內）", "campus_10c": "魯山人和風壽喜鍋物（二活）（校內）", "campus_10d": "熊一頂級燒肉（台大二活店）（校內）", "campus_10e": "莫凡彼咖啡館（台大二活店）（校內）", "campus_11": "可唐精品茶旅（社科院周邊）（校內）", "lane118_01": "阿孟石碗燒河粉（118巷）", "lane118_02": "酉心麥面（118巷）", "lane118_03_new": "陳記越南牛肉河粉（118巷）", "lane118_04": "滇味小廚（118巷）", "lane118_05": "憶馬當鮮（馬來棧）（118巷）", "lane118_06": "文哥巷仔口米粉湯（118巷）", "lane118_07a": "李記水餃（118巷）", "lane118_07b": "大李水餃（118巷）", "lane118_08": "老哥水煮肉片／雞肉飯（118巷）", "lane118_09": "隱月 熟成咖哩專門店（118巷）", "lane118_10_new": "親來食堂（118巷）", "lane118_11a": "五九麵館（118巷）", "lane118_11b": "馬祖麵館（118巷）（118巷）", "lane118_12": "壹之穴沾麵專門店（118巷）", "lane118_13": "芝生食堂（科技大樓）（118巷）", "lane118_14": "家湘精緻簡餐（湘記小麵）（118巷）", "lane118_15": "MAMA'S 鐵鍋早午餐（和平店）（118巷）", "lane118_16": "玖遛早午餐專売店（118巷）", "lane118_17": "二本松涮涮屋（本館）（118巷）", "lane118_18": "日日香小館（118巷）", "lane118_19": "太ONE牛肉麵 & 少小白（成功國宅）（118巷）", "lane118_20": "川味麵典（118巷）", "lane118_21": "梟夜 串酒場（118巷）", "lane118_22": "芝鄉涼麵（118巷）", "lane118_23": "noon.taipei（118巷）", "gongguan_01": "賢夫美食（水源市場）（公館）", "gongguan_02": "大山東餅舖（水源市場）（公館）", "gongguan_03": "大水元便當（水源市場）（公館）", "gongguan_04": "祥記炒燴（水源市場）（公館）", "gongguan_05": "水源食坊－不一樣炒飯（公館）", "gongguan_06": "野果小點（水源市場）（公館）", "gongguan_07": "藍家割包（公館）", "gongguan_08": "雄記蔥抓餅（公館）", "gongguan_09": "公館素食地瓜球（公館）", "gongguan_10": "墨洋拉麵（公館）", "gongguan_11": "小高拉麵（公館店）（公館）", "gongguan_12": "金雞園（公館店）（公館）", "gongguan_13": "李記正客家魷魚羹（公館）", "gongguan_14": "泰好吃泰國船麵（公館）", "gongguan_15": "小飯館兒（公館）", "gongguan_16": "順園小館（公館）", "gongguan_17": "重順川菜餐廳（公館）", "gongguan_18": "翠薪越南餐廳（公館）", "gongguan_19": "隱家拉麵（公館店）（公館）", "gongguan_20": "大福利排骨大王（公館）", "gongguan_21": "龍潭豆花（公館）", "gongguan_22": "公館鴉片粉圓（公館）", "gongguan_23": "廖家食記宜蘭蔥餅（公館）", "gongguan_24": "劉家水煎包（公館）", "gongguan_25": "兄弟蚵仔麵線（公館）", "gongguan_26": "大盛豬排專門店（公館）", "gongguan_27_new": "池先生 Kopitiam（公館店）（公館）", "gongguan_28": "Mr.雪腐（公館店）（公館）", "gongguan_29": "馬辣頂級麻辣鴛鴦火鍋（公館店）（公館）", "gongguan_30": "辛殿麻辣鍋（公館店）（公館）", "gongguan_31": "佳興魚丸店（公館店）（公館）", "gongguan_32": "龍記炒燴（水源市場）（公館）", "gongguan_33": "吉野烤肉飯（公館店）（公館）", "gongguan_34": "初牛炭火直燒丼飯（公館店）（公館）", "gongguan_35": "Chic Thai 泰式新定食（公館）", "gongguan_36": "鍋in百元風味鍋（公館店）（公館）", "gongguan_37": "台科大第一學生餐廳（麗陽商場）（公館）", "wenzhou_01": "鳳城燒臘（台大店）（溫州街）", "wenzhou_02": "台一牛奶大王（溫州街）", "wenzhou_03": "泰街頭（溫州街）", "wenzhou_04": "稻咖哩（溫州街）", "wenzhou_05": "麵屋長樂（溫州街）", "wenzhou_06": "糊塗麵（溫州街）", "wenzhou_07": "雲香亭（閃麵）（溫州街）", "wenzhou_08": "炭波波喫茶（溫州街）", "wenzhou_09": "光一肆號（溫州街）", "wenzhou_10": "好想吃冰（台大公館店）（溫州街）", "wenzhou_11": "腹響圓上海食府（溫州街）", "wenzhou_12": "野餐咖啡（Picnic Cafe）（溫州街）", "wenzhou_13": "喜鵲咖啡（Pica Pica Café）（溫州街）", "wenzhou_14": "達文西咖啡（溫州店）（溫州街）", "wenzhou_15": "COFFEE Sind（溫州街）", "wenzhou_16": "溫州街蘿蔔絲餅達人（溫州街）", "wenzhou_17": "許記生煎包（師大商圈）（溫州街）", "wenzhou_18": "燈籠滷味（師大商圈）（溫州街）", "wenzhou_19": "師園鹽酥雞（師大總店）（溫州街）", "wenzhou_20": "真劍拉麵（溫州街）", "wenzhou_21": "壹森泰食堂（原珍品味）（溫州街）", "wenzhou_22": "好好味冰火菠蘿油（師大店）（溫州街）", "wenzhou_23": "天下佈武日月潭紅茶（溫州街）", "wenzhou_24": "初魚鐵板燒（泰順店）（溫州街）", "wenzhou_25": "茱莉金牛排餐酒館（Le Sage）（溫州街）", "wenzhou_26": "麗江南洋風味麵食館（溫州街）", "gm_001": "築本屋公館店（公館）", "gm_002": "Este día 這一天異國廚房 古巴三明治（台北總店）（公館）", "gm_003": "老王炸烤-公館店（公館）", "gm_004": "想聚 Mr.Jardeng（公館）", "gm_005": "阿薄郎薄皮餃子－公館店（公館）", "gm_006": "三米三小館（公館）", "gm_007": "秋紅肚房｜無提供訂位（公館）", "gm_008": "Cui Lian Kitchen 淬煉廚房（公館）", "gm_009": "巴生仔大馬料理店（公館）", "gm_010": "炎弟炒飯鐵板燒 - 公館店（公館）", "gm_011": "五九麵館（公館店）（公館）", "gm_012": "Second Floor 貳樓公館店（公館）", "gm_013": "義樂麵屋（公館）", "gm_014": "站食可以（公館）", "gm_015": "公館水岸廣場（公館）", "gm_016": "小鹿亭（溫州街）", "gm_017": "喫尤平價鐵板燒 - 公館店（公館）", "gm_018": "老铁沒毛病酸菜魚（公館）", "gm_019": "尚家香雲南美味麵食館（公館）", "gm_020": "深夜未歸-公館店（公館）", "gm_021": "小原田日本料理 公館店（溫州街）", "gm_022": "威宇牛排 - 公館店（公館）", "gm_023": "米米村 韓式拌飯專門店（公館）", "gm_024": "公館-咖哩先生（溫州街）", "gm_025": "公館阿姨滷味（公館）", "gm_026": "bb.q CHICKEN公館店（公館）", "gm_027": "米澤製麵YoUdon(台北公館店)（公館）", "gm_028": "銀座河粉蛋麵 SINCE 1976(公館台大)（公館）", "gm_029": "沙嗲士多（公館）", "gm_030": "赤神日式豬排公館店（公館）", "gm_031": "母女的店（公館）", "gm_032": "靜壽司（公館）", "gm_033": "蠶居生活美食（溫州街）", "gm_034": "壹森泰食堂~師大第一腿(公館店)（公館）", "gm_035": "七里亭（溫州街）", "gm_036": "泰國小館（公館）", "gm_037": "燒肉冠軍侯-公館夜市（公館）", "gm_038": "阿里媽媽南洋料理（公館）", "gm_039": "七品食堂丨越式美食專門店（公館）", "gm_040": "糊塗麵（溫州街）", "gm_041": "Rebirth（溫州街）", "gm_042": "多多小吃（溫州街）", "gm_043": "樹下蘇活（溫州街）", "gm_044": "草肆沙拉（溫州街）", "gm_045": "柒食貳（溫州街）", "gm_046": "我們的家- 우리집밥（溫州街）", "gm_047": "雪可屋（溫州街）", "gm_048": "大院子（溫州街）", "gm_049": "欒樹下書房/咖啡（溫州街）", "gm_050": "陳傳統涼麵店（溫州街）", "gm_051": "miso日式食堂（溫州街）", "gm_052": "韓庭州韓國料理（溫州街）", "gm_053": "洋芋屋（溫州街）", "gm_054": "PAPA RESTAURANT（溫州街）", "gm_055": "東越河粉福州乾麵（溫州街）", "gm_056": "瑪莉珍比薩 台大店（溫州街）", "gm_057": "享食匯（溫州街）", "gm_058": "Dripure cafe璞豆咖啡（溫州街）", "gm_059": "13_Burger（溫州街）", "gm_060": "師大雞肉飯專門店（溫州街）", "gm_061": "inn cafe 師大店（溫州街）", "gm_062": "布拉格咖啡館（溫州街）", "gm_063": "泰順街大樹下甜品攤（溫州街）", "gm_064": "CHICKEN RICE ONLY（溫州街）", "gm_065": "亞米廚房（溫州街）", "gm_066": "阿英滷肉飯（溫州街）", "gm_067": "難吃 2019（溫州街）", "gm_068": "堤香義大利麵（溫州街）", "gm_069": "喬一喬韓食（師大店）（溫州街）", "gm_070": "希臘左巴 歐陸風味館（溫州街）", "gm_071": "數寄屋 辻葉 柚子鹽雞白湯拉麵（溫州街）", "gm_072": "三六食府(原36美食)（溫州街）", "gm_073": "淞美自助餐（溫州街）", "gm_074": "阿月子油飯，米粉湯，黑白切（溫州街）", "gm_075": "銀兔湯咖哩(師大本店)（溫州街）", "gm_076": "台越小吃店（溫州街）", "gm_077": "師大米粉湯（溫州街）", "gm_078": "龍泉深海鮮魚湯（溫州街）", "gm_079": "大狗麵線（師大店）（溫州街）", "gm_080": "呂 巷仔口麵食館（118巷）", "gm_081": "微笑廚房洋食館（118巷）", "gm_082": "I'm Pasta 和平店（118巷）", "gm_083": "二八麵堂（118巷）", "gm_084": "Barkers（118巷）", "gm_085": "湄賽雲泰料理（118巷）", "gm_086": "小圓村（118巷）", "gm_087": "邦食堂（118巷）", "gm_088": "發現義大利麵（118巷）", "gm_089": "叮叮食堂（118巷）", "gm_090": "96巷麵店（118巷）", "gm_091": "1212小食堂（118巷）", "gm_092": "老哥雞肉飯乾拌麵（118巷）", "gm_093": "巧味快餐（118巷）", "gm_094": "好好吃飯（118巷）", "gm_095": "笑嘻嘻港式現炒飯麵（118巷）", "gm_096": "蔥燉牛肉麵（118巷）", "gm_097": "林記海南雞飯 和平店（118巷）", "gm_098": "ONE GOOD烤肉飯(大安店)（118巷）", "gm_099": "小姐姐麻辣食堂（118巷）", "gm_100": "餃子酒場 晴屋（118巷）", "gm_101": "11PASTA Trattoria 食義 大安店（118巷）", "gm_102": "唯雞館（118巷）", "gm_103": "松田日式飯糰（118巷）", "gm_104": "耍性子 Xai Xing Dé（118巷）", "gm_105": "台灣第一腿（118巷）", "gm_106": "吳二麻辣鴨血（台大店）（118巷）", "gm_107": "麵屋席登（118巷）", "gm_108": "樂和牛排館（118巷）", "gm_109": "搗飛豆花（118巷）", "gm_110": "格芮潘義式創意廚房（118巷）", "gm_111": "盒家-台大和平店（118巷）", "gm_112": "Rice & Roux（濃湯飯&飯盒）（118巷）", "gm_113": "Stoppage Time 補時（118巷）", "gm_114": "金鳳大飯店-和平科技（118巷）", "gm_115": "梧貳WUERFOODS歐姆蛋包飯專賣店（118巷）", "gm_116": "忠誠山東蔥油餅（118巷）", "gm_117": "西村粉食서촌분식（118巷）", "gm_118": "星藏室 咖啡簡餐（118巷）", "gm_119": "師大附中水煎包（118巷）", "gm_120": "鑫吉野烤肉飯-大安和平店（118巷）", "gm_121": "隱月 熟成咖喱專門店（118巷）", "gm_122": "甜逗豆花（118巷）", "gm_123": "大易園現做早午餐（118巷）", "gm_124": "玉莊越南河粉（118巷）", "gm_125": "瑞哥雞肉飯（小霸王嫩雞飯）（118巷）", "gm_126": "麵屋雞金 科技大樓店（118巷）", "gm_127": "呈信鵝肉 科技大樓店（118巷）", "gm_128": "泔 米食堂（118巷）", "gm_129": "玉欣珍美食坊（118巷）", "gm_130": "大安米粉湯（118巷）", "gm_131": "小南通咖啡（118巷）", "gm_132": "136海鮮麵 科技大樓店（118巷）", "gm_133": "浮生避難所（118巷）", "gm_134": "西藏廚房（118巷）", "gm_135": "光地•ヒカリチ早午餐（118巷）", "gm_136": "營養師的光合廚房（118巷）", "gm_137": "Food二十食堂（118巷）", "gm_138": "呷齁霸嘟嘟 Ba Du Du 早午餐（118巷）", "gm_139": "桂師傅滷味科技大樓（118巷）", "gm_140": "The Shed（118巷）", "gm_141": "立秋 Li Chiu（118巷）", "gm_142": "和平食光（118巷）", "gm_143": "池先生（大安店）（118巷）", "gm_144": "真芳現烤吐司 大安和平店（118巷）", "gm_145": "樂食堂（118巷）", "gm_146": "福勝亭 科技大樓店（118巷）", "gm_147": "巧房餡餅 蔥燒餅（118巷）", "gm_148": "陸光大姐（118巷）", "gm_149": "JM Café & Bistro（118巷）", "gm_150": "NTU Farm cafe bakery and drinks（公館）", "gm_151": "belly daily（溫州街）", "gm_152": "聞山咖啡台大店（溫州街）", "gm_153": "19Eats Cafe（118巷）", "gm_154": "也好珈琲營業所 Yehow Coffee（溫州街）", "gm_155": "CAMA CAFE 台大新生南店（溫州街）", "gm_156": "靈感咖啡（溫州街）", "gm_157": "轉角咖啡 L'angolo Caffé（118巷）", "gm_158": "書屋花甲Ｘ而立書店（台大店）（溫州街）", "gm_159": "西雅圖極品咖啡 台大店（溫州街）", "gm_160": "MD創作料理（台大明達館）（校內）", "gm_161": "COFFEE RED（溫州街）", "gm_162": "序壹咖啡（溫州街）", "gm_163": "Leaf café（溫州街）", "gm_164": "Mimi's Cafe米米咖啡（公館）", "gm_165": "湛盧咖啡 台大館（公館）", "gm_166": "Brass Joy cafe 銅樂咖啡（溫州街）", "gm_167": "Louisa Coffee 路易莎咖啡(台大卓越門市)（校內）", "gm_168": "臺大新月台咖啡餐廳（校內）", "gm_169": "Coffee Commons 蟾蜍山食聚所（公館）", "gm_170": "祥賀魯肉飯（長興男一舍）（校內）", "gm_171": "學校咖啡館 Ecole Cafe（溫州街）", "gm_172": "Starbucks星巴克 長興門市（校內）", "gm_173": "Shallot 紅蔥餐館 台科店（校內）", "gm_174": "蘇草salvia（118巷）", "gm_175": "JJ's POKE & CAFE 2號店（118巷）", "gm_176": "BeansLab coffee 豆研咖啡館（118巷）", "gm_177": "麗陽商場 台科大第二教學大樓餐廳（公館）", "gm_178": "Starbucks星巴克 辛亥門市（118巷）", "gm_179": "典藏咖啡 - 北教大店（118巷）", "gm_180": "RUFOUS COFFEE ROASTERS（118巷）", "gm_181": "兜麥咖啡大安店（118巷）", "gm_182": "八分目珈琲（118巷）", "gm_183": "小熊廚房（台科大）（公館）", "gm_184": "願有記台大店（118巷）"};
+    let adminKey = localStorage.getItem("ntu_food_admin_key") || "";
+    let cache = { reviews: [], points: [] };
+    let currentTab = "pending";
+
+    function escapeHtml(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+    function labelOf(fid) { return fid === "__SITE_FEEDBACK__" ? "📮 網站回饋" : (ID_MAP[fid] || fid); }
+
+    async function login() {
+      adminKey = document.getElementById("pwdInput").value.trim();
+      if (!CLOUD_API_URL) {
+        document.getElementById("loginMsg").textContent = "尚未於 config.json 設定 cloud_api_url（Google Apps Script /exec 網址）。";
+        return;
+      }
+      localStorage.setItem("ntu_food_admin_key", adminKey);
+      await loadAdminData();
+    }
+
+    async function loadAdminData() {
+      const r = await fetch(`${CLOUD_API_URL}?action=adminData&key=${encodeURIComponent(adminKey)}`);
+      const d = await r.json();
+      if (!d.ok) {
+        document.getElementById("loginMsg").textContent = d.error || "登入失敗";
+        return;
+      }
+      cache = d;
+      document.getElementById("loginBox").style.display = "none";
+      document.getElementById("dashBox").style.display = "block";
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      const pendRev = cache.reviews.filter(x => x.status === "PENDING");
+      const pendPt = cache.points.filter(x => x.status === "PENDING");
+      const fb = cache.reviews.filter(x => x.feature_id === "__SITE_FEEDBACK__");
+      const withPhoto = cache.reviews.filter(x => x.photo_url);
+
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi"><b>${pendRev.length + pendPt.length}</b>待審核</div>
+        <div class="kpi"><b>${cache.reviews.filter(x => x.status === "APPROVED").length}</b>已公開評論</div>
+        <div class="kpi"><b>${withPhoto.length}</b>含實拍照片</div>
+        <div class="kpi"><b>${cache.points.length}</b>新增店家</div>
+        <div class="kpi"><b>${fb.length}</b>網站回饋</div>
+      `;
+      renderList();
+    }
+
+    window.switchTab = function(t, el) {
+      currentTab = t;
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      if (el) el.classList.add("active");
+      renderList();
+    };
+
+    function renderList() {
+      let items = [];
+      if (currentTab === "pending") {
+        items = [
+          ...cache.reviews.filter(x => x.status === "PENDING").map(x => ({ sheet: "Reviews", ...x })),
+          ...cache.points.filter(x => x.status === "PENDING").map(x => ({ sheet: "NewPoints", ...x })),
+        ];
+      } else if (currentTab === "reviews") {
+        items = cache.reviews.filter(x => x.feature_id !== "__SITE_FEEDBACK__").map(x => ({ sheet: "Reviews", ...x }));
+      } else if (currentTab === "points") {
+        items = cache.points.map(x => ({ sheet: "NewPoints", ...x }));
+      } else if (currentTab === "feedback") {
+        items = cache.reviews.filter(x => x.feature_id === "__SITE_FEEDBACK__").map(x => ({ sheet: "Reviews", ...x }));
+      }
+
+      document.getElementById("listBox").innerHTML = items.length ? items.map(it => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <strong>[${it.sheet}] ${escapeHtml(it.name || labelOf(it.feature_id))}</strong>
+            <span style="font-size:12px;color:#64748b;">${escapeHtml(it.status)} · ${escapeHtml(String(it.time || "").slice(0,16))}</span>
+          </div>
+          <div style="font-size:13.5px;margin:8px 0;">${escapeHtml(it.comment || it.signature_dish || "")}</div>
+          ${it.flag_reason ? `<div style="font-size:12px;color:#b45309;margin-bottom:8px;">⚠️ ${escapeHtml(it.flag_reason)}</div>` : ""}
+          ${it.photo_url ? `<img src="${it.photo_url}" style="max-width:320px;border-radius:10px;display:block;margin-bottom:8px;" />` : ""}
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-ok" onclick="moderate('${it.sheet}',${it.row},'APPROVED')">✅ 核准公開</button>
+            <button class="btn btn-no" onclick="moderate('${it.sheet}',${it.row},'REJECTED')">🚫 下架</button>
+            <button class="btn btn-del" onclick="moderate('${it.sheet}',${it.row},'DELETE')">🗑️ 永久刪除</button>
+          </div>
+        </div>
+      `).join("") : `<div class="card" style="color:#64748b;">此分頁目前無資料。</div>`;
+    }
+
+    window.moderate = async function(sheet, row, decision) {
+      if (decision === "DELETE" && !confirm("確定永久刪除此筆資料？")) return;
+      const r = await fetch(`${CLOUD_API_URL}?action=adminModerate&key=${encodeURIComponent(adminKey)}&sheet=${sheet}&row=${row}&decision=${decision}`);
+      const d = await r.json();
+      if (d.ok) await loadAdminData();
+      else alert(d.error || "操作失敗");
+    };
+
+    if (adminKey && CLOUD_API_URL) {
+      document.getElementById("pwdInput").value = adminKey;
+      loadAdminData();
+    }
+  </script>
+</body>
+</html>
