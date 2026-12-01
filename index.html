@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>臺大美食參與式互動地圖｜NTU Food PPGIS</title>
+  <title>臺大美食地圖｜校內與周邊覓食指南</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
@@ -295,7 +295,7 @@
     <button class="nav-btn" id="navNearby"><span class="ico">🚶</span>附近美食</button>
     <button class="nav-btn" id="navRank"><span class="ico">🏆</span>好評排行</button>
     <button class="nav-btn" id="navAdd"><span class="ico">➕</span>推薦新店</button>
-    <button class="nav-btn" id="navExport"><span class="ico">📦</span>匯出GIS</button>
+    <button class="nav-btn" id="navExport"><span class="ico">📦</span>匯出資料</button>
     <button class="nav-btn" id="navAbout"><span class="ico">ℹ️</span>說明回饋</button>
   </div>
 
@@ -668,7 +668,7 @@
         </div>
 
         <div class="vgi-card">
-          <div style="font-weight:800;font-size:15px;">✍️ 參與式評分與實拍分享（5–15 秒完成）</div>
+          <div style="font-weight:800;font-size:15px;">✍️ 歡迎和我們分享你的體驗</div>
           <div class="star-bar" id="overallStars" data-val="5">
             ${[1,2,3,4,5].map(i => `<span class="star on" data-v="${i}">★</span>`).join("")}
           </div>
@@ -1003,7 +1003,7 @@
           price_tier: document.getElementById("npPrice").value,
           price_range: document.getElementById("npPrice").value,
           signature_dish: document.getElementById("npDish").value.trim() || "同學私藏推薦",
-          address: "參與式共編點位",
+          address: "同學推薦地點",
           peak_tip: document.getElementById("npTip").value.trim(),
           within_10min: true,
           lat, lon,
@@ -1021,10 +1021,10 @@
       showToast(`已新增「${name}」！`);
     };
 
-    // VGI 一鍵匯出 GeoJSON / CSV（方便拉回 QGIS 分析）
+    // 一鍵匯出資料
     document.getElementById("navExport").onclick = () => {
-      openSheet("📦 匯出 GIS 空間資料", `
-        <p style="font-size:13.5px;color:var(--muted);line-height:1.5;">可將目前地圖上的全部店家（含步行時間、最近校門與同學新增點位）一鍵匯出，直接拖進 QGIS 或 Excel 進行後續空間分析。</p>
+      openSheet("📦 匯出美食清單資料", `
+        <p style="font-size:13.5px;color:var(--muted);line-height:1.5;">可將目前地圖上的全部店家（含步行時間、最近校門與同學新增點位）一鍵下載，方便用 Excel 或地圖工具整理分析。</p>
         <div class="action-row">
           <button class="btn primary" onclick="downloadGeoJSON()">下載 GeoJSON (WGS84)</button>
           <button class="btn" onclick="downloadCSV()">下載 CSV (Excel 適用)</button>
