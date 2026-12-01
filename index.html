@@ -339,6 +339,7 @@
       pickingNewPoint: false,
       reviews: JSON.parse(localStorage.getItem("ntu_food_reviews_v1") || "{}"),
       userPoints: JSON.parse(localStorage.getItem("ntu_food_points_v1") || "[]"),
+      overrides: {},
     };
 
     function showToast(msg, ms = 2400) {
@@ -473,7 +474,24 @@
     let visibleFeatures = [];
 
     function getAllFeatures() {
-      return [...FOOD_DATA.features, ...state.userPoints];
+      const base = FOOD_DATA.features.reduce((acc, feat) => {
+        const fid = feat.properties.feature_id;
+        const ov = state.overrides[fid];
+        if (ov && ov.action === "HIDE") return acc;
+        if (ov && ov.action === "EDIT") {
+          const p = { ...feat.properties };
+          if (ov.name) p.name = ov.name;
+          if (ov.zone) p.zone = ov.zone;
+          if (ov.price_range) p.price_range = ov.price_range;
+          if (ov.signature_dish) p.signature_dish = ov.signature_dish;
+          if (ov.peak_tip) p.peak_tip = ov.peak_tip;
+          acc.push({ ...feat, properties: p });
+        } else {
+          acc.push(feat);
+        }
+        return acc;
+      }, []);
+      return [...base, ...state.userPoints];
     }
 
     function getRatingSummary(fid) {
@@ -1061,6 +1079,7 @@
         const data = await r.json();
         if (data && data.ok) {
           if (data.reviews) state.reviews = { ...state.reviews, ...data.reviews };
+          if (data.overrides) state.overrides = data.overrides;
           if (Array.isArray(data.points) && data.points.length) {
             const ids = new Set(FOOD_DATA.features.map(f => f.properties.feature_id));
             state.userPoints = data.points.filter(p => !ids.has(p.properties.feature_id));
