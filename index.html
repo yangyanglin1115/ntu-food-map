@@ -79,8 +79,10 @@
       width: 34px; height: 34px; border-radius: 8px;
       background: linear-gradient(145deg, var(--blue), var(--navy));
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 2px 6px rgba(26,86,196,0.28); color: #fff; font-size: 17px;
+      box-shadow: 0 2px 6px rgba(26,86,196,0.28); color: #fff;
     }
+    .ui-ico { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; display: inline-block; vertical-align: -2px; }
+    .ui-ico-sm { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; display: inline-block; vertical-align: -2px; }
     .logo-text-group { display: flex; flex-direction: column; }
     #logo-text { font-family: var(--font-disp); font-size: 1.08rem; font-weight: 700; color: var(--navy); letter-spacing: 0.02em; line-height: 1.15; white-space: nowrap; }
     .logo-tagline { font-size: 0.65rem; color: var(--muted); font-weight: 600; letter-spacing: 0.03em; margin-top: 1px; }
@@ -384,7 +386,12 @@
   <!-- 固定單行毛玻璃頂部導覽列 -->
   <header id="topbar">
     <div id="logo" onclick="resetView()" title="回到臺大校總區全景">
-      <div id="logo-icon">🍜</div>
+      <div id="logo-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21s-6.5-5.4-6.5-11a6.5 6.5 0 1 1 13 0c0 5.6-6.5 11-6.5 11z"/>
+          <circle cx="12" cy="10" r="2.4"/>
+        </svg>
+      </div>
       <div class="logo-text-group">
         <span id="logo-text">臺大美食地圖</span>
         <span class="logo-tagline">校內與周邊步行 20 分鐘覓食指南</span>
@@ -394,7 +401,9 @@
     <div id="search-wrap">
       <svg id="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg>
       <input id="searchInput" type="search" autocomplete="off" placeholder="搜尋店名、料理或路名…（按 /）" />
-      <button id="searchClear" title="清除">✕</button>
+      <button id="searchClear" title="清除">
+        <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><line x1="1.5" y1="1.5" x2="8.5" y2="8.5"/><line x1="8.5" y1="1.5" x2="1.5" y2="8.5"/></svg>
+      </button>
       <div id="search-filter-chips">
         <button class="s-chip active" data-zone="ALL">全部</button>
         <button class="s-chip" data-zone="校內">校內</button>
@@ -410,7 +419,8 @@
     <!-- 篩選條件下拉選單 -->
     <div class="tb-wrap">
       <button class="tb-btn" id="filterBtn" type="button">
-        <span>篩選</span><span class="tb-badge" id="visibleCount">0</span>
+        <svg class="ui-ico" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+        <span class="tb-lbl">篩選</span><span class="tb-badge" id="visibleCount">0</span>
       </button>
       <div class="drop-menu" id="filterMenu">
         <div class="lm-head">條件篩選</div>
@@ -426,7 +436,8 @@
     <!-- 圖層與底圖下拉選單 -->
     <div class="tb-wrap">
       <button class="tb-btn" id="layerBtn" type="button">
-        <span>🗺️</span><span class="tb-lbl">圖層</span>
+        <svg class="ui-ico" viewBox="0 0 24 24"><polygon points="12 3 2 8.5 12 14 22 8.5 12 3"/><polyline points="2 13 12 18.5 22 13"/><polyline points="2 17.5 12 23 22 17.5"/></svg>
+        <span class="tb-lbl">圖層</span>
       </button>
       <div class="drop-menu" id="layerMenu">
         <div class="lm-head">底圖與顯示圖層</div>
@@ -437,17 +448,36 @@
     <!-- 探索與共編選單 -->
     <div class="tb-wrap">
       <button class="tb-btn" id="moreBtn" type="button">
-        <span>✨</span><span class="tb-lbl">探索</span>
+        <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/></svg>
+        <span class="tb-lbl">探索</span>
       </button>
-      <div class="drop-menu" id="moreMenu" style="width:220px;">
+      <div class="drop-menu" id="moreMenu" style="width:236px;">
         <div class="lm-head">探索與分享</div>
         <div class="lm-scroll">
-          <div class="lm-row" onclick="closeMenus(); openNearby()"><span class="lm-label">🚶 附近美食清單</span></div>
-          <div class="lm-row" onclick="closeMenus(); openRanking()"><span class="lm-label">🏆 好評排行榜</span></div>
-          <div class="lm-row" onclick="closeMenus(); startAddPoint()"><span class="lm-label">➕ 推薦私藏新店</span></div>
-          <div class="lm-row" onclick="closeMenus(); openExport()"><span class="lm-label">📦 匯出美食清單</span></div>
-          <div class="lm-row" onclick="closeMenus(); openAbout()"><span class="lm-label">ℹ️ 關於與回饋</span></div>
-          <div class="lm-row" onclick="location.href='./classic.html'"><span class="lm-label" style="color:var(--blue);">🎨 切換至經典膠囊版 (B)</span></div>
+          <div class="lm-row" onclick="closeMenus(); openNearby()">
+            <svg class="ui-ico" style="color:var(--muted)" viewBox="0 0 24 24"><path d="M12 21s-6-5-6-10a6 6 0 1 1 12 0c0 5-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+            <span class="lm-label">附近美食清單</span>
+          </div>
+          <div class="lm-row" onclick="closeMenus(); openRanking()">
+            <svg class="ui-ico" style="color:var(--muted)" viewBox="0 0 24 24"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>
+            <span class="lm-label">好評排行榜</span>
+          </div>
+          <div class="lm-row" onclick="closeMenus(); startAddPoint()">
+            <svg class="ui-ico" style="color:var(--muted)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            <span class="lm-label">推薦私藏新店</span>
+          </div>
+          <div class="lm-row" onclick="closeMenus(); openExport()">
+            <svg class="ui-ico" style="color:var(--muted)" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span class="lm-label">匯出美食清單</span>
+          </div>
+          <div class="lm-row" onclick="closeMenus(); openAbout()">
+            <svg class="ui-ico" style="color:var(--muted)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span class="lm-label">關於與回饋</span>
+          </div>
+          <div class="lm-row" onclick="location.href='./classic.html'">
+            <svg class="ui-ico" style="color:var(--blue)" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span class="lm-label" style="color:var(--blue);">切換至經典膠囊版 (B)</span>
+          </div>
         </div>
       </div>
     </div>
@@ -477,9 +507,15 @@
   <!-- 右下縮放、定位與精簡圖例 -->
   <div class="map-tools">
     <div class="tool-group">
-      <button class="tool-btn" onclick="map.zoomIn()" title="放大">＋</button>
-      <button class="tool-btn" onclick="map.zoomOut()" title="縮小">－</button>
-      <button class="tool-btn" id="btnGps" title="定位與羅盤朝向">📍</button>
+      <button class="tool-btn" onclick="map.zoomIn()" title="放大">
+        <svg class="ui-ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <button class="tool-btn" onclick="map.zoomOut()" title="縮小">
+        <svg class="ui-ico" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <button class="tool-btn" id="btnGps" title="定位與羅盤朝向">
+        <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/><line x1="12" y1="2" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="22"/><line x1="2" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="22" y2="12"/></svg>
+      </button>
     </div>
     <div id="legend">
       <div class="lg-head"><span>區域圖例</span><span id="legendCount" style="color:var(--blue);font-variant-numeric:tabular-nums;">0 家</span></div>
@@ -497,7 +533,9 @@
     <div class="panel-handle"></div>
     <div id="panel-header">
       <h2 id="panel-name">載入中…</h2>
-      <button id="panel-close" onclick="closePanel()" title="關閉">✕</button>
+      <button id="panel-close" onclick="closePanel()" title="關閉">
+        <svg width="11" height="11" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="1.5" y1="1.5" x2="8.5" y2="8.5"/><line x1="8.5" y1="1.5" x2="1.5" y2="8.5"/></svg>
+      </button>
     </div>
     <div id="panel-body"></div>
   </aside>
@@ -797,7 +835,10 @@
 
       const userPhotoRec = revList.slice().reverse().find(r => r.photo_url);
       const coverSrc = userPhotoRec ? userPhotoRec.photo_url : (p.photo_cat ? `photos/${p.photo_cat}.jpg` : "");
-      const coverBadge = userPhotoRec ? `📷 同學實拍（${escapeHtml(userPhotoRec.author || "匿名臺大人")}）` : `📷 餐點參考照 · 歡迎上傳實拍`;
+      const camSvg = `<svg class="ui-ico-sm" style="margin-right:4px" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
+      const navSvg = `<svg class="ui-ico-sm" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>`;
+      const linkSvg = `<svg class="ui-ico-sm" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
+      const coverBadge = userPhotoRec ? `${camSvg}同學實拍（${escapeHtml(userPhotoRec.author || "匿名臺大人")}）` : `${camSvg}餐點參考照 · 歡迎上傳實拍`;
 
       const html = `
         ${coverSrc ? `<div class="p-photo"><img src="${coverSrc}" alt="${escapeHtml(p.name)}" onerror="this.parentElement.style.display='none'" /><span class="p-photo-cap">${coverBadge}</span></div>` : ""}
@@ -831,8 +872,8 @@
         </div>
 
         <div class="p-actions">
-          <a class="btn primary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=walking">🧭 步行導航</a>
-          <button class="btn" onclick="copyShareLink('${p.feature_id}')">🔗 複製連結</button>
+          <a class="btn primary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=walking">${navSvg} 步行導航</a>
+          <button class="btn" onclick="copyShareLink('${p.feature_id}')">${linkSvg} 複製連結</button>
         </div>
 
         <div class="p-section-header">歡迎和我們分享你的體驗</div>
@@ -850,7 +891,7 @@
           </div>
           <input id="rAuthor" class="field" placeholder="暱稱（留空預設：匿名臺大人）" maxlength="20" />
           <textarea id="rComment" class="field" rows="2" placeholder="分享必點菜色、排隊狀況或避雷心得…" maxlength="300"></textarea>
-          <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">📷 上傳餐點或店面實拍（僅拍食物或空景）：</div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px;display:flex;align-items:center;gap:4px;">${camSvg}<span>上傳餐點或店面實拍（僅拍食物或空景）：</span></div>
           <input id="rPhoto" type="file" accept="image/*" style="font-size:12px;margin-bottom:8px;" />
           <button class="btn navy" style="width:100%;" onclick="submitReview('${p.feature_id}')">送出體驗分享</button>
         </div>
@@ -1040,7 +1081,7 @@
         <div><div class="sug-title">#${i+1} ${escapeHtml(f.properties.name)}</div><div class="sug-sub">${escapeHtml(f.properties.zone)} · ${escapeHtml(f.properties.signature_dish || "")}</div></div>
         <span class="sug-badge">${r.count ? `★ ${r.avg} (${r.count})` : (f.properties.gmaps_rating ? `G ${f.properties.gmaps_rating}★` : "搶頭香")}</span>
       </div>`).join("");
-      openPanel("🏆 好評排行榜", `<div class="p-section-rows">${rows}</div>`);
+      openPanel("好評排行榜", `<div class="p-section-rows">${rows}</div>`);
     };
 
     window.startAddPoint = function() {
@@ -1051,7 +1092,7 @@
       if (!state.pickingNewPoint) return;
       state.pickingNewPoint = false;
       const lat = +e.latlng.lat.toFixed(5), lon = +e.latlng.lng.toFixed(5);
-      openPanel("➕ 推薦私藏臺大美食", `
+      openPanel("推薦私藏臺大美食", `
         <div class="p-section-rows"><div class="p-row"><span class="p-row-lbl">選定位置</span><span class="p-row-val">${lat}, ${lon}</span></div></div>
         <input id="npName" class="field" placeholder="店家名稱（必填）" />
         <select id="npZone" class="field"><option>118巷</option><option>公館</option><option>溫州街</option><option>校內</option></select>
@@ -1086,7 +1127,7 @@
     };
 
     window.openExport = function() {
-      openPanel("📦 匯出美食清單資料", `
+      openPanel("匯出美食清單資料", `
         <p style="font-size:0.82rem;color:var(--muted);line-height:1.55;margin-bottom:12px;">可將目前地圖上的全部店家（含步行時間、最近校門與同學新增點位）一鍵下載，方便用 Excel 或地圖工具整理。</p>
         <div class="p-actions">
           <button class="btn primary" onclick="downloadCSV()">下載 CSV (Excel)</button>
@@ -1106,7 +1147,7 @@
     };
 
     window.openAbout = function() {
-      openPanel("ℹ️ 關於臺大美食地圖", `
+      openPanel("關於臺大美食地圖", `
         <div class="p-section-rows">
           <div class="p-row"><span class="p-row-lbl">步行估算</span><span class="p-row-val">以臺大 ${GATES_DATA.features.length} 處出入口為起點估算真實步行時間，提供 10／20 分鐘步行範圍參考</span></div>
           <div class="p-row"><span class="p-row-lbl">收錄規模</span><span class="p-row-val">${FOOD_DATA.features.length} 處校內與周邊店家（涵蓋 118 巷、公館、溫州街、師大與科技大樓）</span></div>
